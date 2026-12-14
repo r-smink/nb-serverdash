@@ -203,7 +203,7 @@ on('GET', '/api/tv', () => {
   const byId = new Map(servers.map((s) => [s.id, s]));
   return {
     now, thresholds: th,
-    servers: servers.map((s) => mon.serverSummary(s, th, now)),
+    servers: servers.map((s) => ({ ...mon.serverSummary(s, th, now), maint: mon.maintenanceOf(s) })),
     websites: store.listWebsites().map((w) => mon.siteSummary(w, byId, th, now))
       .map(({ id, domain, server, status, check, stats }) => ({ id, domain, server, status, check, rpm: stats?.rpm })),
     incidents: store.openIncidents().length,

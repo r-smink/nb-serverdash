@@ -514,9 +514,20 @@ body.tv main { max-width: none; padding: 22px 28px; }
 .tv-mini-tile.lvl-muted, .tv-mini-tile.lvl-pending { opacity: .5; color: var(--pending); }
 .tv-mini-name {
   display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: calc(21px * var(--s, 1)); color: var(--text-strong);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-width: 0; white-space: nowrap;
 }
-.tv-mini-name .dot { width: calc(14px * var(--s, 1)); height: calc(14px * var(--s, 1)); }
+.tv-mini-name .dot { width: calc(14px * var(--s, 1)); height: calc(14px * var(--s, 1)); flex: none; }
+.tv-name-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* onderhoudspillen (herstart / kernelupdate) rechtsboven; informatief, geen probleemkleur */
+.tv-maint-wrap { display: inline-flex; gap: 4px; margin-left: auto; flex: none; }
+.tv-maint {
+  display: inline-flex; align-items: center; justify-content: center; height: 1.25em; padding: 0 .45em;
+  border-radius: 999px; background: var(--surface-sunken); border: 1px solid var(--border-default); color: var(--chart-blue);
+  font-size: .8em; line-height: 1;
+}
+.tv-maint svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tv-card-head .tv-maint-wrap { margin-left: 0; }
+.tv-small-name .tv-maint-wrap { margin-left: 2px; }
 .tv-bars { display: grid; gap: calc(6px * var(--s, 1)); }
 .tv-bars span { height: calc(9px * var(--s, 1)); background: var(--surface-sunken); border-radius: 5px; overflow: hidden; display: block; }
 .tv-bars i { display: block; height: 100%; background: var(--ok); }

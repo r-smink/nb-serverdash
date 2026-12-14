@@ -818,6 +818,16 @@ function renderTv() {
     } catch { /* volgende poging */ }
   }
 
+  // Onderhoudspillen rechtsboven op een serverkaart: herstart nodig / kernelupdate. Informatief, geen probleemstatus.
+  const ICON_REBOOT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
+  const ICON_CHIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>';
+  const maint = (s) => {
+    const m = s.maint || {};
+    const pills = [m.reboot && `<span class="tv-maint" title="Herstart nodig">${ICON_REBOOT}</span>`,
+      m.kernel && `<span class="tv-maint" title="Kernelupdate beschikbaar">${ICON_CHIP}</span>`].filter(Boolean);
+    return pills.length ? `<span class="tv-maint-wrap">${pills.join('')}</span>` : '';
+  };
+
   function draw(d) {
     const servers = d.servers;
     const probS = servers.filter((s) => s.status.level === 'crit' || s.status.level === 'warn')
@@ -842,7 +852,7 @@ function renderTv() {
     $('#tvProblems').innerHTML = probS.length || probW.length ? `
       <div class="tv-problems">
         ${probS.map((s) => `<a class="tv-card lvl-${s.status.level}" href="#/server/${s.id}">
-          <div class="tv-card-head"><span class="dot"></span>${esc(s.name)}<span class="badge">${TYPES[s.type] || ''}</span></div>
+          <div class="tv-card-head"><span class="dot"></span>${esc(s.name)}<span class="badge">${TYPES[s.type] || ''}</span>${maint(s)}</div>
           <ul class="issues">${s.status.issues.filter((i) => i.level === 'crit' || i.level === 'warn').slice(0, 4).map((i) => `<li class="${i.level}">${esc(i.msg)}</li>`).join('')}</ul>
           ${s.notes ? `<div class="tv-notes">${esc(s.notes)}</div>` : ''}
           ${s.summary && !s.status.offline ? `<div class="tv-mini">CPU ${fmt.pct(s.summary.cpu)} · RAM ${fmt.pct(s.summary.mem_pct)} · Disk ${fmt.pct(s.summary.disk?.pct)}</div>` : ''}
@@ -857,7 +867,7 @@ function renderTv() {
     const tile = (s) => {
       const m = s.summary;
       return `<a class="tv-mini-tile lvl-${s.status.level}" href="#/server/${s.id}">
-        <div class="tv-mini-name"><span class="dot"></span>${esc(s.name)}</div>
+        <div class="tv-mini-name"><span class="dot"></span><span class="tv-name-txt">${esc(s.name)}</span>${maint(s)}</div>
         ${s.notes ? `<div class="tv-mini-notes" title="${esc(s.notes)}">${esc(s.notes)}</div>` : ''}
         ${m && !s.status.offline ? `<div class="tv-bars">
           <span title="CPU"><i style="width:${Math.min(100, m.cpu || 0)}%" class="${lvlFor(m.cpu, (s.thresholds || d.thresholds).cpu)}"></i></span>
@@ -871,7 +881,7 @@ function renderTv() {
       const m = s.summary, th = s.thresholds || d.thresholds;
       const val = (label, v, t) => `<span class="${lvlFor(v, t)}">${label} ${fmt.pct(v)}</span>`;
       return `<a class="tv-small lvl-${s.status.level}" href="#/server/${s.id}" title="${esc(s.notes || '')}">
-        <span class="tv-small-name"><span class="dot"></span>${esc(s.name)}</span>
+        <span class="tv-small-name"><span class="dot"></span><span class="tv-name-txt">${esc(s.name)}</span>${maint(s)}</span>
         <span class="tv-small-val">${m && !s.status.offline ? `${val('CPU', m.cpu, th.cpu)}${val('RAM', m.mem_pct, th.mem)}${val('Disk', m.disk?.pct, th.disk)}`
           : s.status.offline ? 'offline' : '–'}</span>
       </a>`;

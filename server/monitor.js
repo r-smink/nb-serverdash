@@ -98,6 +98,18 @@ export function serverSummary(s, th, now) {
   };
 }
 
+// Kernelpakketten in de update-lijst (Debian/Ubuntu en RHEL-achtig); een nieuwe kernel werkt pas na een herstart.
+const KERNEL_PKG = /^(linux-(image|generic|virtual|kvm|aws|azure|gcp|oracle|signed|modules)|kernel(-core|-modules)?$)/;
+
+/** Onderhoudsvlaggen voor de tv-modus: herstart nodig en/of kernelupdate beschikbaar. Geen probleemstatus. */
+export function maintenanceOf(s) {
+  const pkgs = extraOf(s).updates?.packages || [];
+  return {
+    reboot: !!payloadOf(s)?.system?.reboot_required,
+    kernel: pkgs.some(([name]) => KERNEL_PKG.test(String(name))),
+  };
+}
+
 // ---------- status websites ----------
 
 export function siteStatus(w, server, th = thresholds(), now = nowSec()) {
