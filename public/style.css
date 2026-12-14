@@ -8,6 +8,7 @@
   --pending: var(--ink-400);
   --accent: var(--red-500);
   --chart-blue: var(--info-500);
+  --maint-fg: var(--info-500);
 
   --nb-header: rgba(255, 255, 255, .88);
   --crit-bg: #FDECEC; --crit-border: #E22830; --crit-fg: #9E171D; --crit-soft: #F4A7AA;
@@ -35,6 +36,7 @@
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, .35);
   --shadow-lg: 0 18px 48px rgba(0, 0, 0, .5);
   --code-fg: #C5C5C1;
+  --maint-fg: #9CC9FF;
   --chart-axis: #A9A7A1;
   --chart-grid: rgba(255, 255, 255, .07);
   color-scheme: dark;
@@ -519,15 +521,18 @@ body.tv main { max-width: none; padding: 22px 28px; }
 .tv-mini-name .dot { width: calc(14px * var(--s, 1)); height: calc(14px * var(--s, 1)); flex: none; }
 .tv-name-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* onderhoudspillen (herstart / kernelupdate) rechtsboven; informatief, geen probleemkleur */
-.tv-maint-wrap { display: inline-flex; gap: 4px; margin-left: auto; flex: none; }
-.tv-maint {
+.maint-wrap { display: inline-flex; gap: 4px; margin-left: auto; flex: none; }
+.maint {
   display: inline-flex; align-items: center; justify-content: center; height: 1.25em; padding: 0 .45em;
-  border-radius: 999px; background: var(--surface-sunken); border: 1px solid var(--border-default); color: var(--chart-blue);
+  gap: .25em; border-radius: 999px; background: var(--surface-sunken); border: 1px solid var(--border-default); color: var(--maint-fg);
   font-size: .8em; line-height: 1;
 }
-.tv-maint svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.tv-card-head .tv-maint-wrap { margin-left: 0; }
-.tv-small-name .tv-maint-wrap { margin-left: 2px; }
+.maint b { font-size: .85em; font-weight: 800; font-variant-numeric: tabular-nums; }
+.maint svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tv-card-head .maint-wrap { margin-left: 0; }
+.tv-small-name .maint-wrap { margin-left: 2px; }
+.tile-head .maint-wrap { margin-left: 0; }
+.tile-head .maint { font-size: 13px; height: 22px; padding: 0 7px; }
 .tv-bars { display: grid; gap: calc(6px * var(--s, 1)); }
 .tv-bars span { height: calc(9px * var(--s, 1)); background: var(--surface-sunken); border-radius: 5px; overflow: hidden; display: block; }
 .tv-bars i { display: block; height: 100%; background: var(--ok); }

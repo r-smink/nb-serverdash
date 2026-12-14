@@ -1,5 +1,5 @@
 'use strict';
-/* global $, $$, esc, api, fmt, main, view, prefs, savePrefs, setConn, dialog, lvlFor, TYPES, LEVEL_LABEL, LEVEL_RANK, C,
+/* global $, $$, esc, api, fmt, main, view, prefs, savePrefs, setConn, dialog, lvlFor, maintPills, TYPES, LEVEL_LABEL, LEVEL_RANK, C,
    drawChartSet, observeCharts, sparkSvg, me, isAdmin, boot, updateIncidentBadge, SERVER_GROUPS, groupOf, isProblem */
 
 // ---------- gedeelde stukjes ----------
@@ -818,15 +818,7 @@ function renderTv() {
     } catch { /* volgende poging */ }
   }
 
-  // Onderhoudspillen rechtsboven op een serverkaart: herstart nodig / kernelupdate. Informatief, geen probleemstatus.
-  const ICON_REBOOT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
-  const ICON_CHIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>';
-  const maint = (s) => {
-    const m = s.maint || {};
-    const pills = [m.reboot && `<span class="tv-maint" title="Herstart nodig">${ICON_REBOOT}</span>`,
-      m.kernel && `<span class="tv-maint" title="Kernelupdate beschikbaar">${ICON_CHIP}</span>`].filter(Boolean);
-    return pills.length ? `<span class="tv-maint-wrap">${pills.join('')}</span>` : '';
-  };
+  const maint = maintPills;
 
   function draw(d) {
     const servers = d.servers;

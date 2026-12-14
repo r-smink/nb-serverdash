@@ -298,6 +298,19 @@ function sparkSvg(vals, max = 100) {
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path class="a" d="${area}"/><path class="l" d="${line}" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
+// Onderhoudspillen (herstart nodig / kernelupdate / security-updates) op serverkaarten in overzicht en tv-modus.
+// Informatief: veranderen de status of kleur van de kaart niet.
+const ICON_REBOOT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
+const ICON_CHIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>';
+const ICON_SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/><path d="M12 16V8.5M8.8 11.5 12 8.3l3.2 3.2"/></svg>';
+function maintPills(s) {
+  const m = s.maint || {};
+  const pills = [m.reboot && `<span class="maint" title="Herstart nodig">${ICON_REBOOT}</span>`,
+    m.kernel && `<span class="maint" title="Kernelupdate beschikbaar">${ICON_CHIP}</span>`,
+    m.security > 0 && `<span class="maint" title="${m.security} security-update${m.security === 1 ? '' : 's'} beschikbaar">${ICON_SHIELD}<b>${m.security}</b></span>`].filter(Boolean);
+  return pills.length ? `<span class="maint-wrap">${pills.join('')}</span>` : '';
+}
+
 function tileHtml(s, d) {
   const th = s.thresholds || d.thresholds, m = s.summary, lvl = s.status.level;
   const big = d.enlarge && lvl === 'crit';
@@ -320,7 +333,7 @@ function tileHtml(s, d) {
   const showIssues = issues.length && (lvl === 'crit' || lvl === 'warn' || lvl === 'muted') && !s.status.offline;
   return `
     <a class="tile lvl-${lvl}${big ? ' big' : ''}" href="#/server/${s.id}" title="${esc(s.notes)}">
-      <div class="tile-head"><span class="dot"></span><span class="tile-name">${esc(s.name)}</span><span class="badge">${TYPES[s.type] || esc(s.type)}</span></div>
+      <div class="tile-head"><span class="dot"></span><span class="tile-name">${esc(s.name)}</span><span class="badge">${TYPES[s.type] || esc(s.type)}</span>${maintPills(s)}</div>
       <div class="tile-host">${esc(s.hostname) || '&nbsp;'}${m?.cores ? ` · ${m.cores} cores · ${fmt.bytes(m.mem_total)}` : ''}</div>
       ${showIssues ? `<ul class="issues">${issues.slice(0, big ? 6 : 2).map((i) => `<li class="${i.level}">${esc(i.msg)}</li>`).join('')}</ul>` : ''}
       ${body}

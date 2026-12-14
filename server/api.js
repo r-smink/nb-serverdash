@@ -188,7 +188,7 @@ on('GET', '/api/overview', () => {
   return {
     now, thresholds: th,
     enlarge: store.getSetting('enlargeProblems', true),
-    servers: store.listServers().map((s) => mon.serverSummary(s, th, now)),
+    servers: store.listServers().map((s) => ({ ...mon.serverSummary(s, th, now), maint: mon.maintenanceOf(s) })),
     events: store.recentEvents(25),
     openIncidents: store.openIncidents().length,
     mailAlerts: mailhooks.activeAlerts(now),

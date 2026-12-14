@@ -103,10 +103,11 @@ const KERNEL_PKG = /^(linux-(image|generic|virtual|kvm|aws|azure|gcp|oracle|sign
 
 /** Onderhoudsvlaggen voor de tv-modus: herstart nodig en/of kernelupdate beschikbaar. Geen probleemstatus. */
 export function maintenanceOf(s) {
-  const pkgs = extraOf(s).updates?.packages || [];
+  const upd = extraOf(s).updates;
   return {
     reboot: !!payloadOf(s)?.system?.reboot_required,
-    kernel: pkgs.some(([name]) => KERNEL_PKG.test(String(name))),
+    kernel: (upd?.packages || []).some(([name]) => KERNEL_PKG.test(String(name))),
+    security: upd?.security || 0,
   };
 }
 
