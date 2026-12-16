@@ -177,7 +177,8 @@ on('POST', '/api/ingest', ({ req, body }) => {
   if (!s) throw new HttpError(401, 'Ongeldig token');
   if (!body || typeof body !== 'object' || !body.cpu) throw new HttpError(400, 'Ongeldige payload');
   const sites = mon.ingest(s, body);
-  return mon.takeRescan(s.id) ? { ok: true, sites, rescan: ['domains'] } : { ok: true, sites };
+  const rescan = mon.takeRescan(s.id);
+  return rescan ? { ok: true, sites, rescan } : { ok: true, sites };
 }, { auth: false });
 
 // ---------- overzicht & servers ----------
@@ -261,7 +262,7 @@ on('GET', '/api/servers/:id', ({ params }) => {
   return {
     ...mon.serverSummary(s, th, now), defaultThresholds: th, payload: p, rules: rulesFor({ kind: 'server', id: s.id, serverId: s.id }), events: store.serverEvents(s.id, 50), websites,
     forecast, reach: mon.reachOf(s), reachTarget: mon.reachTarget(s),
-    backups: extra.backups || null, updates: extra.updates || null, dbs: extra.dbs || null, dbs_ts: extra.dbs_ts || null,
+    backups: extra.backups || null, updates: extra.updates || null, updates_ts: extra.updates_ts || null, dbs: extra.dbs || null, dbs_ts: extra.dbs_ts || null,
     wordpress: (extra.wordpress?.sites || []).length,
     incidents: store.listIncidents({ serverId: s.id, from: now - 30 * 86400, limit: 20 }),
   };
@@ -391,7 +392,14 @@ on('GET', '/api/websites/discover', () => {
 /** Laat de agent van een server de Plesk-domeinen bij de volgende meting opnieuw scannen. */
 on('POST', '/api/servers/:id/scan-domains', ({ params }) => {
   const s = requireServer(params.id);
-  mon.requestRescan(s.id);
+  mon.requestRescan(s.id, ['domains']);
+  return { ok: true, since: nowSec() };
+});
+
+/** Laat de agent van een server updates en back-ups direct opnieuw controleren. */
+on('POST', '/api/servers/:id/recheck', ({ params }) => {
+  const s = requireServer(params.id);
+  mon.requestRescan(s.id, ['backups', 'updates']);
   return { ok: true, since: nowSec() };
 });
 

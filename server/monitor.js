@@ -209,11 +209,17 @@ export function forget(kind, id) {
 
 const EXTRA_KEYS = ['backups', 'updates', 'wordpress', 'domains', 'user_domains', 'dbs'];
 
-// Servers waarvan de agent bij de volgende meting de domeinen opnieuw moet scannen.
-const rescanRequested = new Set();
-export const requestRescan = (id) => rescanRequested.add(id);
-/** Geeft true (één keer) als er voor deze server een domeinscan is aangevraagd. */
-export const takeRescan = (id) => rescanRequested.delete(id);
+// Controles die de agent na de volgende meting direct opnieuw moet uitvoeren: server-id -> Set van taaknamen.
+const rescanRequested = new Map();
+export function requestRescan(id, tasks) {
+  rescanRequested.set(id, new Set([...(rescanRequested.get(id) || []), ...tasks]));
+}
+/** Geeft (één keer) de aangevraagde controles voor deze server, of null. */
+export function takeRescan(id) {
+  const tasks = rescanRequested.get(id);
+  rescanRequested.delete(id);
+  return tasks ? [...tasks] : null;
+}
 
 /** Verwerkt één meting van een agent. Geeft de lijst te meten websites terug. */
 export function ingest(s, body) {

@@ -875,7 +875,9 @@ function renderDetail(id) {
 
   function drawUpdatePanel(d, p) {
     const u = d.updates;
-    $('#updatePanel').innerHTML = `<h3>Updates</h3>${u ? `
+    $('#updatePanel').innerHTML = `<div class="panel-head"><h3>Updates</h3><div class="right">
+        <button type="button" class="btn ghost small admin-only" id="recheck" title="Updates en back-ups nu opnieuw controleren" ${st.checking ? 'disabled' : ''}>${st.checking ? 'Controleren…' : '↻ Nu controleren'}</button></div></div>
+      ${st.checkMsg ? `<p class="note" role="status">${esc(st.checkMsg)}</p>` : ''}${u ? `
       <div class="shares" style="grid-template-columns:1fr 1fr">
         <div class="share"><div class="share-head"><span>Security</span><b class="${u.security ? 'lvl-crit' : ''}">${u.security}</b></div></div>
         <div class="share"><div class="share-head"><span>Totaal</span><b>${u.total}</b></div></div>
@@ -884,6 +886,30 @@ function renderDetail(id) {
       <div class="site-links">${(u.packages || []).slice(0, 30).map(([n, sec]) => `<span class="badge ${sec ? 'sec' : ''}">${esc(n)}</span>`).join('')}</div>`
       : '<p class="muted">Nog geen gegevens (agent 1.2+ nodig, controle elk uur).</p>'}`;
   }
+
+  // Het paneel wordt bij elke verversing opnieuw getekend, dus de klik hangt aan het paneel zelf.
+  $('#updatePanel').addEventListener('click', async (e) => {
+    if (!e.target.closest('#recheck') || st.checking || !st.info) return;
+    const show = (checking, msg) => {
+      st.checking = checking;
+      st.checkMsg = msg;
+      if (nav === view.nav) drawUpdatePanel(st.info, st.info.payload);
+    };
+    show(true, 'Aangevraagd bij de agent, dit duurt meestal 1 à 2 minuten.');
+    try {
+      const { since } = await api(`/servers/${id}/recheck`, { method: 'POST' });
+      const done = () => (st.info.updates_ts || 0) >= since;
+      // De agent krijgt het verzoek bij zijn volgende meting en stuurt het resultaat een meting later mee.
+      for (let i = 0; i < 48 && !done(); i++) {
+        await new Promise((r) => setTimeout(r, 5000));
+        if (nav !== view.nav) return;
+        await loadInfo();
+      }
+      show(false, done() ? '✓ Opnieuw gecontroleerd' : 'Nog geen antwoord van de agent. Controleer of de agent draait en versie 1.3 of nieuwer is.');
+    } catch (ex) {
+      show(false, ex.message);
+    }
+  });
 
   function drawSecPanel(sec) {
     const f2b = sec?.f2b;
